@@ -1,53 +1,84 @@
-import React, { useState } from "react";
-import "./App.css";
-import TodoItem from "./components/TodoItem";
-import type { Todo } from "./types/types";
+import React, { useEffect, useMemo, useState } from "react";
+import type { TodoItem } from "./types/TodoItem";
+import { getAllTodos } from "./api/todoService";
+import TodoList from "./components/TodoList";
+import Searchbox from "./components/Searchbox";
+import AddTodo from "./components/AddTodo";
 
-function App() {
-  const [todos, setTodos] = useState<Todo[]>([]);
-  const [input, setInput] = useState<string>("");
+const App = () => {
+  const [todos, setTodos] = useState<TodoItem[]>([]);
 
-  const addTodo = () => {
-    if (input.trim() === "") return;
-    setTodos([...todos, { text: input, completed: false }]);
-    setInput("");
+  const [searchTerm, setSearchTerm] = useState("");
+
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    loadTodos();
+  }, []);
+
+  const loadTodos = async () => {
+    try {
+      setLoading(true);
+      const fetchTodos = await getAllTodos();
+      setTodos(fetchTodos);
+    } catch (error) {
+      console.error("Error loading todos:", error);
+    } finally {
+      setLoading(false);
+    }
   };
 
-  const toggleTodo = (index: number) => {
-    const updated = [...todos];
-    updated[index].completed = !updated[index].completed;
-    setTodos(updated);
+  const handleSearch = (search: string) => {
+    setSearchTerm(search);
   };
 
-  const deleteTodo = (index: number) => {
-    setTodos(todos.filter((_, i) => i !== index));
+  const handleToggle = (id: string) => {
+    setTodos((prevTodos) =>
+      prevTodos.map((todo) =>
+        todo.id === id ? { ...todo, isCompleted: !todo.isCompleted } : todo
+      )
+    );
   };
+
+  const handleDelete = (id: string) => {
+    setTodos((prevTodos) => prevTodos.filter((todo) => todo.id !== id));
+  };
+
+  const handleAddTodo = (title: string, description?: string) => {
+    const newTodo: TodoItem = {
+      id: Date.now().toString(),
+      title,
+      description,
+      isCompleted: false,
+      priorityLevel: "Medium",
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+    };
+    setTodos((prevTodos) => [...prevTodos, newTodo]);
+  };
+
+  const filteredTodos = useMemo(() => {
+    return todos.filter(
+      (todo) =>
+        todo.title.toLowerCase().includes(searchTerm.toLowerCase()) ||
+        todo.description?.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+  }, [todos, searchTerm]);
 
   return (
-    <div className="app">
-      <h1>Todo App</h1>
-      <div className="todo-input">
-        <input
-          type="text"
-          value={input}
-          placeholder="Add a new task..."
-          onChange={(e) => setInput(e.target.value)}
-          onKeyDown={(e) => e.key === "Enter" && addTodo()}
-        />
-        <button onClick={addTodo}>Add</button>
-      </div>
-      <div className="todo-list">
-        {todos.map((todo, index) => (
-          <TodoItem
-            key={index}
-            todo={todo}
-            onToggle={() => toggleTodo(index)}
-            onDelete={() => deleteTodo(index)}
-          />
-        ))}
-      </div>
+    <div className="app-container">
+      {/* Header */}
+      <AddTodo onAddTodo={handleAddTodo} />
+      <Searchbox searchTerm={searchTerm} onSearchchange={handleSearch} />
+      {/* TodoList */}
+      <TodoList
+        todos={filteredTodos}
+        loading={loading}
+        onToggle={handleToggle}
+        onDelete={handleDelete}
+      />
     </div>
   );
-}
+};
 
 export default App;

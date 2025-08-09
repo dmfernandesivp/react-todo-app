@@ -12,3 +12,9 @@ export type TodoItem = {
 }
 
 
+export interface TodoStats {
+    totalTodos: number;
+    completedTodos: number;
+    pendingTodos: number;
+    overdueTodos: number;
+  }
