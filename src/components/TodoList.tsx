@@ -1,14 +1,14 @@
+import { useTodos } from "../contexts/TodoContext";
 import type { TodoItem } from "../types/TodoItem";
 import TodoItemComponent from "./TodoItemComponent";
 
 type TodoListProps = {
   todos: TodoItem[];
-  loading: boolean;
-  onToggle: (id: string) => void;
-  onDelete: (id: string) => void;
 };
 
-const TodoList = ({ todos, loading, onToggle, onDelete }: TodoListProps) => {
+const TodoList = ({ todos }: TodoListProps) => {
+  const { loading, toggleTodo, deleteTodo } = useTodos();
+
   if (loading) {
     <div className="loading-container">
       <div className="loading-spinner"></div>
@@ -29,8 +29,8 @@ const TodoList = ({ todos, loading, onToggle, onDelete }: TodoListProps) => {
         <TodoItemComponent
           key={todo.id}
           todo={todo}
-          onToggle={onToggle}
-          onDelete={onDelete}
+          onToggle={toggleTodo}
+          onDelete={deleteTodo}
         />
       ))}
     </div>

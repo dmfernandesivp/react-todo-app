@@ -1,11 +1,9 @@
 import { Plus } from "lucide-react";
 import React, { useState } from "react";
+import { useTodos } from "../contexts/TodoContext";
 
-interface AddTodoProps {
-  onAddTodo: (title: string, description?: string) => void;
-}
-
-const AddTodo = ({ onAddTodo }: AddTodoProps) => {
+const AddTodo = () => {
+  const { addTodo } = useTodos();
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
 
@@ -15,11 +13,12 @@ const AddTodo = ({ onAddTodo }: AddTodoProps) => {
       alert("Title is required");
       return;
     } else {
-      onAddTodo(title, description);
+      addTodo(title, description);
       setTitle("");
       setDescription("");
     }
   };
+
   return (
     <div className="add-todo-container">
       <div className="add-todo-form">
