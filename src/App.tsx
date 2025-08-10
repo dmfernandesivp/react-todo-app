@@ -1,13 +1,23 @@
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import TodoList from "./components/TodoList";
 import Searchbox from "./components/Searchbox";
 import AddTodo from "./components/AddTodo";
-import { useTodos } from "./contexts/TodoContext";
+import { useDispatch, useSelector } from "react-redux";
+import type { AppDispatch, RootState } from "./stores/store";
+import { fetchTodos } from "./features/todos/todosSlice";
 
 const App = () => {
-  const { todos } = useTodos();
+  const dispatch: AppDispatch = useDispatch();
+
+  const { todos, loading } = useSelector((state: RootState) => state.todos);
 
   const [searchTerm, setSearchTerm] = useState("");
+
+  useEffect(() => {
+    if (loading === "idle") {
+      dispatch(fetchTodos());
+    }
+  }, [loading, dispatch]);
 
   const handleSearch = (search: string) => {
     setSearchTerm(search);

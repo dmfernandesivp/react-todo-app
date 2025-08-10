@@ -1,13 +1,20 @@
-import { useTodos } from "../contexts/TodoContext";
+import { useDispatch, useSelector } from "react-redux";
+import type { AppDispatch, RootState } from "../stores/store";
 import type { TodoItem } from "../types/TodoItem";
 import TodoItemComponent from "./TodoItemComponent";
+import { deleteTodo, toggleTodo } from "../features/todos/todosSlice";
 
 type TodoListProps = {
   todos: TodoItem[];
 };
 
 const TodoList = ({ todos }: TodoListProps) => {
-  const { loading, toggleTodo, deleteTodo } = useTodos();
+  const dispatch: AppDispatch = useDispatch();
+
+  const { loading } = useSelector((state: RootState) => state.todos);
+
+  const onToggle = (id: string) => dispatch(toggleTodo(id));
+  const onDelete = (id: string) => dispatch(deleteTodo(id));
 
   if (loading) {
     <div className="loading-container">
@@ -29,8 +36,8 @@ const TodoList = ({ todos }: TodoListProps) => {
         <TodoItemComponent
           key={todo.id}
           todo={todo}
-          onToggle={toggleTodo}
-          onDelete={deleteTodo}
+          onToggle={onToggle}
+          onDelete={onDelete}
         />
       ))}
     </div>

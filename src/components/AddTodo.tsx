@@ -1,21 +1,22 @@
 import { Plus } from "lucide-react";
 import React, { useState } from "react";
-import { useTodos } from "../contexts/TodoContext";
+import { useDispatch } from "react-redux";
+import type { AppDispatch } from "../stores/store";
+import { addTodo } from "../features/todos/todosSlice";
 
 const AddTodo = () => {
-  const { addTodo } = useTodos();
+  const dispatch: AppDispatch = useDispatch();
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (title.trim() === "") {
-      alert("Title is required");
-      return;
-    } else {
-      addTodo(title, description);
+    if (title.trim()) {
+      dispatch(addTodo({ title, description }));
       setTitle("");
       setDescription("");
+    } else {
+      alert("Title is required");
     }
   };
 
